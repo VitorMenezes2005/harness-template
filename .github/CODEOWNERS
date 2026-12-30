@@ -1,0 +1,9 @@
+# A última regra que casar prevalece: a geral vem primeiro.
+* @VitorMenezes2005
+
+# Harness: ninguém afrouxa o gate junto com a mudança.
+/AGENTS.md @VitorMenezes2005
+/CLAUDE.md @VitorMenezes2005
+/.claude/ @VitorMenezes2005
+/.github/ @VitorMenezes2005
+/scripts/ @VitorMenezes2005

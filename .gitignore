@@ -1,0 +1,28 @@
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Pessoal, fora do time
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+
+# Dependências e build
+node_modules/
+dist/
+coverage/
+target/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editor e sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store

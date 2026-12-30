@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Mesmo gate que o agente roda na máquina. Só prepara a stack que existir no projeto.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Testar os hooks
+        run: node --test scripts/harness.test.mjs
+
+      - name: Instalar dependências Node
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+
+      - uses: actions/setup-java@v6
+        if: hashFiles('pom.xml') != ''
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: hashFiles('uv.lock') != ''
+      - name: Instalar dependências Python (uv)
+        if: hashFiles('uv.lock') != ''
+        run: uv sync --locked
+      - uses: actions/setup-python@v7
+        if: hashFiles('uv.lock') == '' && hashFiles('requirements*.txt') != ''
+        with:
+          python-version: '3.13'
+      - name: Instalar dependências Python (pip)
+        if: hashFiles('uv.lock') == '' && hashFiles('requirements*.txt') != ''
+        run: for f in requirements*.txt; do pip install -r "$f"; done
+
+      - name: Gate
+        run: node scripts/check.mjs
+
+  segredos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Procurar segredos no histórico
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
