@@ -16,9 +16,11 @@ try {
 // O agente já continuou por causa deste hook: libera, para não entrar em laço.
 if (input.stop_hook_active === true) process.exit(0)
 
-// Sem alteração pendente (só conversa ou leitura), não há o que verificar. O CI cobre o que foi commitado.
-const status = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' })
-if (status.status === 0 && status.stdout.trim() === '') process.exit(0)
+// Sem alteração pendente nem commit fora do remoto (só conversa ou leitura), não há o que verificar.
+const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' })
+const status = git('status', '--porcelain')
+const unpushed = git('rev-list', '--count', 'HEAD', '--not', '--remotes')
+if (status.status === 0 && status.stdout.trim() === '' && unpushed.stdout.trim() === '0') process.exit(0)
 
 const gate = spawnSync(process.execPath, [path.join(root, 'scripts/check.mjs')], { cwd: root, encoding: 'utf8' })
 if (gate.status !== 0) {
