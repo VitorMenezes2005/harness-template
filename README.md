@@ -26,9 +26,15 @@ Requisitos: Node 22 ou mais novo, mesmo em projetos Java e Python, porque os hoo
 
 ## O gate por stack
 
-- **Node:** scripts `format:check`, `lint` e `typecheck`, se existirem, e `test`, obrigatório. O CI instala com npm; para pnpm ou yarn, ajuste o workflow.
-- **Java:** `mvnw verify`, mais a formatação se o `spotless-maven-plugin` estiver no `pom.xml`. O CI usa Java 21.
-- **Python:** `ruff` e `pytest`, mais o `mypy` se estiver configurado. O CI instala por `uv.lock` ou `requirements*.txt`.
+Regra: o que não foi verificado é erro. Etapa ausente, projeto sem testes, teste pulado ou código que nenhuma stack verifica deixam o gate vermelho.
+
+- **Node:** exige os scripts `format:check`, `lint`, `test` e, com TypeScript, `typecheck`. O CI instala com npm; para pnpm ou yarn, ajuste o workflow.
+- **Java:** exige o `spotless-maven-plugin` e roda `mvnw verify`. O CI usa Java 21.
+- **Python:** exige `ruff`, `mypy` e `pytest`. O CI instala por `uv.lock` ou `requirements*.txt`.
+- **Outra linguagem, ou projeto em subpasta:** o gate falha até você adicionar o suporte:
+  1. Em `scripts/check.mjs`, inclua em `STACKS` o arquivo que identifica a linguagem, as extensões e os comandos.
+  2. Em `.github/workflows/ci.yml`, instale as ferramentas dela.
+- **Exceção consciente** (ex.: JS de terceiros num projeto Java): registre em `IGNORED`, no `scripts/check.mjs`, com o motivo.
 
 ## Proteger a main
 
@@ -42,6 +48,8 @@ Em repositório privado, isso exige plano pago.
 
 ## Limites
 
+- Gate verde quer dizer que tudo rodou e passou, não que o sistema está certo. Um teste que confere a coisa errada também passa: por isso existem os critérios da spec, o revisor e a sua revisão.
+- O CI só barra o merge se a `main` estiver protegida.
 - O hook de comandos é uma lista negra e pode ser contornado. Para isolamento de verdade, use o sandbox do Claude Code (macOS, Linux e WSL2) ou um container.
 - Não há revisor de IA no CI: ele tem custo e exige chave.
 
