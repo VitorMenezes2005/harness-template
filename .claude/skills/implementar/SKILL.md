@@ -1,13 +1,24 @@
 ---
 name: implementar
-description: Implementa um item de docs/plan.md, com teste antes do código. Uso - /implementar <número do item>
+description: Implementa um item de docs/plan.md, lendo sozinho AGENTS.md, plano, critérios e ADRs, com teste antes do código. Uso - /implementar <número do item>
 argument-hint: <número do item do plano>
 disable-model-invocation: true
 ---
 
 Implemente só este item do plano: $ARGUMENTS
 
-1. **Ler:** ache o item em `docs/plan.md` e leia os critérios dele em `docs/spec.md` e os ADRs ligados. Se não achar o item, ou houver `[NEEDS CLARIFICATION]` nele, pergunte e pare.
+O número do item basta: descubra o resto nos documentos, sem pedir que eu repita. Sem número, mostre o próximo item pendente e pergunte se é esse.
+
+1. **Ler, nesta ordem e antes de qualquer proposta:**
+   - `AGENTS.md`: regras, comandos e armadilhas.
+   - `docs/plan.md`: o item, os critérios que ele cobre e se depende de item ainda pendente.
+   - `docs/spec.md`: o texto completo desses critérios, os requisitos não funcionais e "Fora do escopo".
+   - `docs/adr/`: os ADRs aceitos ligados a esses critérios ou à área que vai mudar. Ignore os substituídos.
+   - O código e os testes que o item toca.
+
+   Depois mostre um resumo curto: item, cada critério com o texto da spec, ADRs que valem e o que está fora do escopo. É assim que eu confiro que você leu.
+
+   Pergunte e pare se faltar um arquivo, o item não existir, um critério não estiver na spec, houver `[NEEDS CLARIFICATION]` nele ou os documentos se contradisserem. Não preencha a lacuna por conta própria.
 2. **Planejar:** mostre arquivos afetados, testes novos e riscos. Se passar de cerca de 400 linhas, proponha dividir. **Pare e espere meu ok.**
 3. **Branch:** com a árvore limpa, crie uma branch a partir da `main` atualizada.
 4. **Testes:** ao menos um por critério, com o número no nome. Rode e mostre que falham pelo motivo certo.
